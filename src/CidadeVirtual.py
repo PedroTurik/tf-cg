@@ -63,6 +63,8 @@ AspectRatio = 1.0
 # Fracao inferior da janela reservada ao HUD 2D
 AlturaViewportDeMensagens = 0.14
 
+is_a_pressed = False
+is_d_pressed = False
 
 # **********************************************************************
 # init() -- inicializa OpenGL, carrega mapa/jogo e as texturas de rua.
@@ -432,6 +434,17 @@ def keyboard(key, x, y):
         jogo.alterna_camera()
     elif key in (b"t", b"T"):
         jogo.alterna_alvo_terceira()
+    elif key == b'd':
+        jogo.setta_direita()
+    elif key == b'a':
+        jogo.setta_esquerda()
+    glutPostRedisplay()
+
+def keyboard_release(key, x, y):
+    if key == b'd':
+        jogo.tira_direita()
+    elif key == b'a':
+        jogo.tira_esquerda()
     glutPostRedisplay()
 
 
@@ -445,9 +458,9 @@ def special_keys(key, x, y):
     if jogo is None:
         return
     if key == GLUT_KEY_LEFT:
-        jogo.gira_esquerda()
+        jogo.setta_esquerda()
     elif key == GLUT_KEY_RIGHT:
-        jogo.gira_direita()
+        jogo.setta_direita()
     glutPostRedisplay()
 
 
@@ -490,6 +503,7 @@ if __name__ == "__main__":
     glutReshapeFunc(reshape)
     glutIdleFunc(animate)
     glutKeyboardFunc(keyboard)
+    glutKeyboardUpFunc(keyboard_release)
     glutSpecialFunc(special_keys)
     glutPassiveMotionFunc(mouse_motion)
 

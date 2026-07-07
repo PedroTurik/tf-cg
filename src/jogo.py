@@ -17,7 +17,7 @@ from Ponto import Ponto
 VEL = 100.0          # m/s (velocidade constante do veiculo)
 TANQUE_MAX = 1000.0  # unidades de combustivel (tanque cheio)
 CONSUMO = 1.0        # unidades de combustivel consumidas por metro percorrido
-PASSO_GIRO = 8.0     # graus por passo de giro do veiculo (setas esq./dir.)
+PASSO_GIRO = 3.0     # graus por passo de giro do veiculo (setas esq./dir.)
 SENS_MOUSE = 0.15    # sensibilidade do mouse para olhar (graus por pixel)
 PITCH_MAX = 89.0     # limite de pitch do olhar (evita gimbal/inversao)
 
@@ -65,6 +65,8 @@ class Jogo:
         self.alvo_terceira = CENTRO
         self.yaw_olhar = 0.0    # offset horizontal de olhar (nao muda heading)
         self.pitch_olhar = 0.0  # offset vertical de olhar (nao muda heading)
+        self.is_left_pressed = False
+        self.is_right_pressed = False
 
     def _heading_inicial(self, lin, col):
         """Escolhe um heading que aponte para uma rua adjacente (alinha a rua)."""
@@ -88,6 +90,22 @@ class Jogo:
     def gira_direita(self):
         """Gira o veiculo para a direita (seta ->) por -PASSO_GIRO graus."""
         self.gira(-PASSO_GIRO)
+    
+    def setta_esquerda(self):
+        """Gira o veiculo para a esquerda (seta <-) por +PASSO_GIRO graus."""
+        self.is_left_pressed = True
+
+    def setta_direita(self):
+        """Gira o veiculo para a direita (seta ->) por -PASSO_GIRO graus."""
+        self.is_right_pressed = True
+    
+    def tira_esquerda(self):
+        """Gira o veiculo para a esquerda (seta <-) por +PASSO_GIRO graus."""
+        self.is_left_pressed = False
+
+    def tira_direita(self):
+        """Gira o veiculo para a direita (seta ->) por -PASSO_GIRO graus."""
+        self.is_right_pressed = False
 
     def alterna_camera(self):
         """Alterna a camera entre 1a pessoa (PRIMEIRA) e 3a pessoa (TERCEIRA)."""
@@ -111,7 +129,7 @@ class Jogo:
         - NAO altera heading/posicao/movimento do veiculo.
         - olhar_mouse(0, 0) e no-op (absorve o evento de recentragem).
         """
-        self.yaw_olhar += dx * SENS_MOUSE
+        self.yaw_olhar += -dx * SENS_MOUSE
         pitch = self.pitch_olhar - dy * SENS_MOUSE
         self.pitch_olhar = max(-PITCH_MAX, min(PITCH_MAX, pitch))
 
@@ -126,6 +144,12 @@ class Jogo:
         chegar a zero, impede novo deslocamento. Ao pisar numa celula com
         capsula, reabastece (tanque cheio) e remove apenas aquela capsula.
         """
+        if self.is_left_pressed:
+            self.gira_esquerda()
+        
+        if self.is_right_pressed:
+            self.gira_direita()
+
         if not self.em_movimento:
             return
         if self.combustivel <= 0:  # sem combustivel: impede deslocamento
