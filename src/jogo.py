@@ -54,6 +54,9 @@ class Jogo:
         self.heading_graus = self._heading_inicial(lin, col)
         self.em_movimento = False
         self.combustivel = TANQUE_MAX
+        # Copia das capsulas para o estado do jogo: coletar NAO muta o mapa
+        # global (o mesmo Mapa pode ser reutilizado entre testes/partidas).
+        self.capsulas = set(mapa.capsulas)
 
     def _heading_inicial(self, lin, col):
         """Escolhe um heading que aponte para uma rua adjacente (alinha a rua)."""
@@ -73,9 +76,16 @@ class Jogo:
         Colisao/limites: antes de confirmar o avanco, amostra a celula-alvo; se
         ela nao for rua (quadra/predio) ou estiver fora dos limites do mapa, o
         veiculo NAO avanca (nao ultrapassa o limite) e para (em_movimento=False).
+        Combustivel: consumido proporcionalmente a distancia percorrida; ao
+        chegar a zero, impede novo deslocamento. Ao pisar numa celula com
+        capsula, reabastece (tanque cheio) e remove apenas aquela capsula.
         """
         if not self.em_movimento:
             return
+        if self.combustivel <= 0:  # sem combustivel: impede deslocamento
+            self.em_movimento = False
+            return
+
         dist = VEL * dt
         d = direcao_heading(self.heading_graus)
         alvo = self.pos + Ponto(d.x * dist, 0.0, d.z * dist)
@@ -86,3 +96,12 @@ class Jogo:
             return
 
         self.pos = alvo
+        self.combustivel -= CONSUMO * dist
+        if self.combustivel < 0:
+            self.combustivel = 0.0
+
+        # Coleta de capsula na celula atual: reabastece e remove so aquela.
+        celula = self.mapa.world_to_cell(self.pos.x, self.pos.z)
+        if celula in self.capsulas:
+            self.combustivel = TANQUE_MAX
+            self.capsulas.discard(celula)
