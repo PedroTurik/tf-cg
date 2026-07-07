@@ -18,10 +18,12 @@ from OpenGL.GLU import *
 from OpenGL.GLUT import *
 
 from Ponto import Ponto
-from ListaDeCoresRGB import defineCor, colors, Red, Yellow, Black
+from ListaDeCoresRGB import defineCor, colors, Red, Yellow, Black, White, Green
 import textura
 from mapa import carregar_mapa, PREDIO
-from jogo import Jogo, PRIMEIRA, TERCEIRA, CENTRO, VEICULO, direcao_heading
+from jogo import (
+    Jogo, PRIMEIRA, TERCEIRA, CENTRO, VEICULO, direcao_heading, TANQUE_MAX,
+)
 from camera import parametros_camera
 
 # ---------------------------------------------------------------------------
@@ -244,8 +246,62 @@ def PosicUser():
 
 
 # **********************************************************************
-# display() -- posiciona a camera e desenha o cenario, o veiculo e as
-# capsulas.
+# PrintString(s, x, y, cor) -- escreve texto 2D na posicao (x,y) atual.
+# **********************************************************************
+def PrintString(s, x, y, cor):
+    defineCor(cor)
+    glRasterPos3f(x, y, 0.0)
+    for c in s:
+        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, ord(c))
+
+
+# **********************************************************************
+# desenhar_hud(j) -- area 2D (glOrtho) na base da janela com combustivel,
+# camera atual, estado (movimento/parado) e capsulas restantes.
+# Segue o padrao de DesenhaEm2D/PrintString do exemplo base: troca para
+# projecao ortografica num viewport inferior e restaura o estado ao final.
+# **********************************************************************
+def desenhar_hud(j):
+    textura.usar_textura(-1)
+    glDisable(GL_DEPTH_TEST)
+
+    w = glutGet(GLUT_WINDOW_WIDTH)
+    h = glutGet(GLUT_WINDOW_HEIGHT)
+
+    glMatrixMode(GL_PROJECTION)
+    glLoadIdentity()
+    glViewport(0, 0, w, int(h * AlturaViewportDeMensagens))
+    glOrtho(0.0, 100.0, 0.0, 10.0, -1.0, 1.0)
+
+    glMatrixMode(GL_MODELVIEW)
+    glLoadIdentity()
+
+    # Linha divisoria entre a area 2D (base) e a cena 3D.
+    defineCor(White)
+    glLineWidth(4)
+    glBegin(GL_LINES)
+    glVertex2f(0.0, 10.0)
+    glVertex2f(100.0, 10.0)
+    glEnd()
+    glLineWidth(1)
+
+    modo = "1a pessoa" if j.modo_camera == PRIMEIRA else "3a pessoa"
+    estado = "Movimento" if j.em_movimento else "Parado"
+    PrintString(
+        f"Combustivel: {j.combustivel:.0f}/{int(TANQUE_MAX)}", 2.0, 3.0, Yellow
+    )
+    PrintString(f"Camera: {modo}", 38.0, 3.0, White)
+    PrintString(f"Estado: {estado}", 60.0, 3.0, White)
+    PrintString(f"Capsulas: {len(j.capsulas)}", 82.0, 3.0, Green)
+
+    # Restaura o viewport de tela cheia para a proxima cena 3D.
+    glViewport(0, 0, w, h)
+    glEnable(GL_DEPTH_TEST)
+
+
+# **********************************************************************
+# display() -- posiciona a camera e desenha o cenario, o veiculo, as
+# capsulas e o HUD 2D.
 # **********************************************************************
 def display():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
@@ -255,6 +311,7 @@ def display():
         desenhar_cidade(mapa)
         desenhar_capsulas(jogo, mapa)
         desenhar_veiculo(jogo)
+        desenhar_hud(jogo)
 
     glutSwapBuffers()
 
