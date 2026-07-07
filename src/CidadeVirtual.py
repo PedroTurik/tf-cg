@@ -45,8 +45,9 @@ DIR_TEXTURAS = os.path.join(_DIR, "texturas")
 # Parametros de projecao / interacao
 ANGULO_VISAO = 60.0
 AspectRatio = 1.0
-PASSO_GIRO = 4.0    # graus por toque de seta esq./dir.
-PASSO_OLHAR = 4.0   # graus por toque de tecla de olhar
+# O giro do veiculo (setas) vem de jogo.gira_esquerda/gira_direita (PASSO_GIRO
+# vive na logica pura). O olhar deixou de usar teclado: agora e exclusivo do
+# mouse (glutPassiveMotionFunc -> jogo.olhar_mouse), estilo FPS.
 
 # Fracao inferior da janela reservada ao HUD 2D
 AlturaViewportDeMensagens = 0.14
@@ -342,10 +343,9 @@ def animate():
 # keyboard(key, x, y) -- teclas comuns.
 #   ESC     -> sai do programa (a qualquer momento)
 #   espaco  -> inicia/para o movimento do veiculo
-#   w / s   -> olhar para cima / baixo (pitch, nao muda o heading)
-#   a / d   -> olhar para esquerda / direita (yaw, nao muda o heading)
 #   c       -> alterna camera 1a <-> 3a pessoa
 #   t       -> alterna alvo da 3a pessoa (centro <-> veiculo)
+# O olhar (yaw/pitch) NAO usa mais teclado: e exclusivo do mouse (mouse_motion).
 # **********************************************************************
 ESCAPE = b"\x1b"
 
@@ -357,14 +357,6 @@ def keyboard(key, x, y):
         return
     if key == b" ":
         jogo.alterna_movimento()
-    elif key in (b"w", b"W"):
-        jogo.olhar(0.0, PASSO_OLHAR)
-    elif key in (b"s", b"S"):
-        jogo.olhar(0.0, -PASSO_OLHAR)
-    elif key in (b"a", b"A"):
-        jogo.olhar(-PASSO_OLHAR, 0.0)
-    elif key in (b"d", b"D"):
-        jogo.olhar(PASSO_OLHAR, 0.0)
     elif key in (b"c", b"C"):
         jogo.alterna_camera()
     elif key in (b"t", b"T"):
@@ -374,20 +366,38 @@ def keyboard(key, x, y):
 
 # **********************************************************************
 # special_keys(key, x, y) -- teclas especiais (setas).
-#   ESQ / DIR   -> gira o veiculo (heading) para esquerda / direita
-#   CIMA / BAIXO-> olhar para cima / baixo (pitch)
+#   ESQ -> gira o veiculo para a esquerda (jogo.gira_esquerda)
+#   DIR -> gira o veiculo para a direita  (jogo.gira_direita)
+# As setas CIMA/BAIXO nao fazem mais nada (olhar migrou para o mouse).
 # **********************************************************************
 def special_keys(key, x, y):
     if jogo is None:
         return
     if key == GLUT_KEY_LEFT:
-        jogo.gira(-PASSO_GIRO)
+        jogo.gira_esquerda()
     elif key == GLUT_KEY_RIGHT:
-        jogo.gira(PASSO_GIRO)
-    elif key == GLUT_KEY_UP:
-        jogo.olhar(0.0, PASSO_OLHAR)
-    elif key == GLUT_KEY_DOWN:
-        jogo.olhar(0.0, -PASSO_OLHAR)
+        jogo.gira_direita()
+    glutPostRedisplay()
+
+
+# **********************************************************************
+# mouse_motion(x, y) -- olhar ao redor (estilo FPS). Calcula o deslocamento
+# do cursor em relacao ao centro da janela, converte em yaw/pitch via
+# jogo.olhar_mouse (sem afetar o carro) e recentraliza o cursor com
+# glutWarpPointer. O evento gerado pela propria recentralizacao cai no centro
+# (dx==dy==0) e e descartado, evitando acumular delta espurio.
+# **********************************************************************
+def mouse_motion(x, y):
+    if jogo is None:
+        return
+    cx = glutGet(GLUT_WINDOW_WIDTH) // 2
+    cy = glutGet(GLUT_WINDOW_HEIGHT) // 2
+    dx = x - cx
+    dy = y - cy
+    if dx == 0 and dy == 0:
+        return  # evento da recentralizacao: ignora
+    jogo.olhar_mouse(dx, dy)
+    glutWarpPointer(cx, cy)
     glutPostRedisplay()
 
 
@@ -410,6 +420,11 @@ if __name__ == "__main__":
     glutIdleFunc(animate)
     glutKeyboardFunc(keyboard)
     glutSpecialFunc(special_keys)
+    glutPassiveMotionFunc(mouse_motion)
+
+    # Olhar estilo FPS: esconde o cursor e o prende no centro da janela.
+    glutSetCursor(GLUT_CURSOR_NONE)
+    glutWarpPointer(1000 // 2, 750 // 2)
 
     try:
         glutMainLoop()
