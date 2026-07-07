@@ -15,7 +15,9 @@ Persistent project memory for `tlc-spec-driven`. Decisions are durable constrain
 
 ## Handoff
 
-**Feature ativa:** `cidade-virtual`
-**Fase:** Planejamento concluído (spec + design + tasks). Próximo passo: Execute.
-**Artefatos:** `.specs/features/cidade-virtual/{spec.md,design.md,tasks.md}`
-**Pendências:** instalar PyOpenGL/pytest; implementar T1..T16.
+**Feature ativa:** `cidade-virtual` — ✅ CONCLUÍDA.
+**Fase:** Execute concluído; Verifier PASS (17/17 ACs, 5/5 mutantes mortos, gate 70 passed); verificação visual OK (1ª e 3ª pessoa) rodando em display.
+**Artefatos:** `.specs/features/cidade-virtual/{spec.md,design.md,tasks.md,validation.md}`.
+**Como rodar:** `.venv/bin/python src/CidadeVirtual.py` (ESC sai; espaço anda/para; setas giram; w/s/a/d olham; c troca 1ª/3ª pessoa; t alterna alvo da 3ª).
+**Commits:** T1..T16 (65b3bcb..0703554) + fix Wayland/GLX (541296d), branch `feat/cidade-virtual`.
+**Pendências:** nenhuma no código. (Fora do escopo por decisão do usuário: relatório, vídeo, .zip, tarefa opcional de modelos 3D.)
