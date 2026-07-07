@@ -188,6 +188,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T10: `textura.py` — loader RGBA→RGB + enum
+**Status**: ✅ Done
 **What**: `LoadTexture` corrigido (`convert("RGB")`, `getdata()`), `carregar_texturas_rua`, `usar_textura`, `NOMES_TEXTURAS`.
 **Where**: `src/textura.py`, `tests/test_textura.py`
 **Depends on**: T1
@@ -201,6 +202,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T11: `CidadeVirtual.py` — bootstrap GLUT + smoke import
+**Status**: ✅ Done
 **What**: Janela, `init`, `reshape`, `animate`, registro de callbacks e `glutMainLoop` sob `if __name__ == "__main__":`; importável sem abrir janela.
 **Where**: `src/CidadeVirtual.py`, `tests/test_smoke_import.py`
 **Depends on**: T9, T10
@@ -213,6 +215,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (smoke) · **Gate**: build
 
 ### T12: `CidadeVirtual.py` — desenhar cidade (ruas + prédios)
+**Status**: ✅ Done
 **What**: `desenhar_cidade`: ladrilho texturizado por `mapa.conectividade` em cada rua; paralelepípedo por prédio com altura do mapa e cor variada.
 **Where**: `src/CidadeVirtual.py` (modify)
 **Depends on**: T11
@@ -225,6 +228,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (visual/run) · **Gate**: build
 
 ### T13: `CidadeVirtual.py` — desenhar veículo + cápsulas
+**Status**: ✅ Done
 **What**: `desenhar_veiculo` (paralelepípedo proporcional às ruas, orientado por heading) e `desenhar_capsulas` (marcador nas células com cápsula restante).
 **Where**: `src/CidadeVirtual.py` (modify)
 **Depends on**: T12
@@ -237,6 +241,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (visual/run) · **Gate**: build
 
 ### T14: `CidadeVirtual.py` — câmeras (PosicUser via camera.py)
+**Status**: ✅ Done
 **What**: `PosicUser` usa `camera.parametros_camera` para 1ª/3ª pessoa e olhar.
 **Where**: `src/CidadeVirtual.py` (modify)
 **Depends on**: T13
@@ -249,6 +254,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (visual/run) · **Gate**: build
 
 ### T15: `CidadeVirtual.py` — entrada + loop de jogo
+**Status**: ✅ Done
 **What**: `keyboard`/`special_keys`: espaço (start/stop), setas (giro), teclas de olhar, troca de câmera, alvo 3ª pessoa, ESC (sair); `animate(dt)` chama `jogo.atualizar(dt)`.
 **Where**: `src/CidadeVirtual.py` (modify)
 **Depends on**: T14
@@ -262,6 +268,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (visual/run) · **Gate**: build
 
 ### T16: `CidadeVirtual.py` — HUD 2D
+**Status**: ✅ Done
 **What**: `desenhar_hud`: área 2D com combustível, câmera atual e estado (movimento/parado); linha divisória.
 **Where**: `src/CidadeVirtual.py` (modify)
 **Depends on**: T15
