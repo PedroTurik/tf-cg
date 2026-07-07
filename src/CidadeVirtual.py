@@ -217,28 +217,44 @@ def desenhar_capsulas(j, m):
 
 
 # **********************************************************************
-# display() -- desenha o cenario. A camera definitiva (PosicUser via
-# camera.py) e a 1a/3a pessoa entram na task de camera; aqui usamos uma
-# visao geral temporaria para permitir verificacao visual incremental.
+# PosicUser() -- monta projecao perspectiva e a camera (gluLookAt) a partir
+# de camera.parametros_camera, que devolve (olho, alvo, up) como Ponto para
+# o modo atual (1a/3a pessoa + olhar ao redor).
+# **********************************************************************
+def PosicUser():
+    global AspectRatio
+    w = glutGet(GLUT_WINDOW_WIDTH)
+    h = glutGet(GLUT_WINDOW_HEIGHT)
+    if h == 0:
+        h = 1
+    AspectRatio = w / h
+
+    glMatrixMode(GL_PROJECTION)
+    glLoadIdentity()
+    gluPerspective(ANGULO_VISAO, AspectRatio, 0.1, 3000.0)
+
+    glMatrixMode(GL_MODELVIEW)
+    glLoadIdentity()
+    olho, alvo, up = parametros_camera(jogo, mapa)
+    gluLookAt(
+        olho.x, olho.y, olho.z,
+        alvo.x, alvo.y, alvo.z,
+        up.x, up.y, up.z,
+    )
+
+
+# **********************************************************************
+# display() -- posiciona a camera e desenha o cenario, o veiculo e as
+# capsulas.
 # **********************************************************************
 def display():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
 
-    # Camera de visao geral temporaria (substituida por PosicUser em T14).
-    glMatrixMode(GL_PROJECTION)
-    glLoadIdentity()
-    gluPerspective(ANGULO_VISAO, AspectRatio, 0.1, 3000.0)
-    glMatrixMode(GL_MODELVIEW)
-    glLoadIdentity()
-    if mapa is not None:
-        cx = mapa.n_col * mapa.cell_size / 2.0
-        cz = mapa.n_lin * mapa.cell_size / 2.0
-        maior = max(mapa.n_lin, mapa.n_col) * mapa.cell_size
-        gluLookAt(cx, maior, cz - maior * 0.5, cx, 0.0, cz, 0.0, 1.0, 0.0)
+    if jogo is not None and mapa is not None:
+        PosicUser()
         desenhar_cidade(mapa)
-        if jogo is not None:
-            desenhar_capsulas(jogo, mapa)
-            desenhar_veiculo(jogo)
+        desenhar_capsulas(jogo, mapa)
+        desenhar_veiculo(jogo)
 
     glutSwapBuffers()
 
