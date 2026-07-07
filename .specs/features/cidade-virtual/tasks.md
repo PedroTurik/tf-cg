@@ -106,6 +106,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T4: `gerar_mapa.py` — gerar `mapa_cidade.txt`
+**Status**: ✅ Done
 **What**: Gerar deterministicamente um mapa 40×40, célula 25 m (⇒ 1000 m), ruas em grade atravessando toda a cidade, ≥ 50 prédios com alturas variadas (10–80 m), 1 posição inicial em rua, cápsulas em ruas; escrever `src/mapa_cidade.txt`.
 **Where**: `src/gerar_mapa.py`, `src/mapa_cidade.txt` (gerado), `tests/test_gerar_mapa.py`
 **Depends on**: T2, T3
