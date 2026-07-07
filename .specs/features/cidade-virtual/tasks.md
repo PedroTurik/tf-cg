@@ -120,6 +120,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T5: `jogo.py` — estado + movimento + velocidade + suavidade
+**Status**: ✅ Done
 **What**: Classe `Jogo(mapa)` (posição no `player_start`, tanque cheio, parado); `alterna_movimento()`; `atualizar(dt)` avança `pos += dir*100*dt` quando em movimento.
 **Where**: `src/jogo.py`, `tests/test_movimento.py`
 **Depends on**: T4
@@ -133,6 +134,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T6: `jogo.py` — colisão e limites
+**Status**: ✅ Done
 **What**: Em `atualizar`, antes de avançar, checar célula-alvo; se não é rua ou fora dos limites → `em_movimento=False` e não ultrapassa o limite.
 **Where**: `src/jogo.py` (modify), `tests/test_colisao.py`
 **Depends on**: T5
@@ -145,6 +147,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T7: `jogo.py` — combustível e cápsulas
+**Status**: ✅ Done
 **What**: Consumo proporcional à distância em `atualizar`; coletar cápsula da célula atual (reabastece + remove); combustível 0 impede avanço.
 **Where**: `src/jogo.py` (modify), `tests/test_combustivel.py`
 **Depends on**: T6
@@ -158,6 +161,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T8: `jogo.py` — giro, troca de câmera e olhar
+**Status**: ✅ Done
 **What**: `gira(delta_graus)` altera heading; `alterna_camera()` PRIMEIRA↔TERCEIRA; `olhar(dyaw,dpitch)` ajusta offsets sem mudar heading; alvo da 3ª pessoa centro↔veículo.
 **Where**: `src/jogo.py` (modify), `tests/test_controles.py`
 **Depends on**: T7
@@ -170,6 +174,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T9: `camera.py` — parâmetros de `gluLookAt`
+**Status**: ✅ Done
 **What**: `parametros_camera(jogo,mapa) -> (olho,alvo,up)` para 1ª pessoa (dentro do veículo, direção+olhar) e 3ª pessoa (externa; alvo = centro do cenário ou veículo).
 **Where**: `src/camera.py`, `tests/test_camera.py`
 **Depends on**: T8
