@@ -31,16 +31,27 @@ from jogo import (
     Jogo, PRIMEIRA, TERCEIRA, CENTRO, VEICULO, direcao_heading, TANQUE_MAX,
 )
 from camera import parametros_camera
+from carregador_obj import carregar_obj
+from decoracao import plano_decoracao
 
 # ---------------------------------------------------------------------------
 # Estado global (preenchido em init(), que so roda no bootstrap sob __main__)
 # ---------------------------------------------------------------------------
 mapa = None
 jogo = None
+# Plano de decoracao (list[Colocacao]) calculado 1x no init (nao no import).
+plano_deco = []
+# Modelos .obj compilados em display lists: nome -> id de lista GL (preenchido
+# no init, nunca no import -- exige contexto GL).
+MODELOS = {}
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 ARQUIVO_MAPA = os.path.join(_DIR, "mapa_cidade.txt")
 DIR_TEXTURAS = os.path.join(_DIR, "texturas")
+DIR_MODELOS = os.path.join(_DIR, "modelos")
+
+# Modelos do acervo carregados de src/modelos/<nome>.obj.
+NOMES_MODELOS = ("predio", "carro", "arvore", "poste", "banco", "monumento")
 
 # Parametros de projecao / interacao
 ANGULO_VISAO = 60.0
@@ -76,6 +87,10 @@ def init():
     # Exige contexto GL -> so aqui, nunca no import.
     textura.carregar_texturas_rua(DIR_TEXTURAS)
     textura.usar_textura(-1)
+
+    _carregar_modelos()
+    global plano_deco
+    plano_deco = plano_decoracao(mapa)
 
 
 # **********************************************************************
@@ -132,6 +147,57 @@ def desenhar_ladrilho_cor(tam, cor_idx):
     glVertex3f(h, 0.0, h)
     glVertex3f(h, 0.0, -h)
     glEnd()
+
+
+# **********************************************************************
+# _compilar_malha(malha) -- compila uma Malha (.obj) numa display list de
+# triangulos com normais (para iluminacao). Devolve o id da lista GL.
+# Exige contexto GL: so chamada por _carregar_modelos (no init).
+# **********************************************************************
+def _compilar_malha(malha):
+    lista = glGenLists(1)
+    glNewList(lista, GL_COMPILE)
+    glBegin(GL_TRIANGLES)
+    for (i, j, k), (nx, ny, nz) in zip(malha.triangulos, malha.normais):
+        glNormal3f(nx, ny, nz)
+        for idx in (i, j, k):
+            vx, vy, vz = malha.vertices[idx]
+            glVertex3f(vx, vy, vz)
+    glEnd()
+    glEndList()
+    return lista
+
+
+# **********************************************************************
+# _carregar_modelos() -- carrega cada .obj de DIR_MODELOS e o compila numa
+# display list, preenchendo MODELOS[nome] = id. So no init (contexto GL).
+# **********************************************************************
+def _carregar_modelos():
+    for nome in NOMES_MODELOS:
+        caminho = os.path.join(DIR_MODELOS, nome + ".obj")
+        malha = carregar_obj(caminho)
+        MODELOS[nome] = _compilar_malha(malha)
+
+
+# **********************************************************************
+# desenhar_modelo(nome, x, z, escala, rot_graus, cor_idx, escala_y=None)
+# Instancia um modelo do acervo: posiciona em (x, 0, z), gira rot_graus em Y,
+# escala (uniforme, ou escala_y separado no eixo Y para o predio) e chama a
+# display list. A cor e aplicada FORA da lista (variedade por instancia).
+# **********************************************************************
+def desenhar_modelo(nome, x, z, escala, rot_graus, cor_idx, escala_y=None):
+    lista = MODELOS.get(nome)
+    if lista is None:
+        return
+    ey = escala if escala_y is None else escala_y
+    textura.usar_textura(-1)
+    defineCor(cor_idx)
+    glPushMatrix()
+    glTranslatef(x, 0.0, z)
+    glRotatef(rot_graus, 0.0, 1.0, 0.0)
+    glScalef(escala, ey, escala)
+    glCallList(lista)
+    glPopMatrix()
 
 
 # **********************************************************************
