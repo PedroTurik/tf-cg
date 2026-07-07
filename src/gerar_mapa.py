@@ -26,6 +26,16 @@ CAPSULAS = [
     (16, 16), (20, 20), (24, 24), (28, 28), (32, 32),
 ]
 
+# Pracas: quarteiroes 3x3 inteiros convertidos em quadra verde (codigo 0), onde
+# a decoracao (decoracao.plano_decoracao) planta arvores/bancos/postes e o
+# monumento. Cada tupla e o canto superior-esquerdo (lin, col) do bloco de
+# predios (lin,col == 1 mod PASSO_GRADE => o bloco 3x3 nao toca as ruas da
+# grade). O bloco (17,17) cobre a celula central (19,19), onde cai o monumento.
+PRACAS_BLOCOS = [
+    (1, 5), (5, 29), (9, 13), (13, 33), (17, 17),
+    (21, 5), (25, 25), (29, 9), (33, 21), (37, 37),
+]
+
 
 def _eh_rua(lin, col):
     return lin % PASSO_GRADE == 0 or col % PASSO_GRADE == 0
@@ -47,6 +57,12 @@ def construir_grid():
             else:
                 row.append(_altura(lin, col))  # predio (codigo = altura)
         grid.append(row)
+
+    # pracas: zera (quadra) todo o bloco 3x3 a partir do canto superior-esquerdo
+    for r0, c0 in PRACAS_BLOCOS:
+        for lin in range(r0, r0 + 3):
+            for col in range(c0, c0 + 3):
+                grid[lin][col] = 0  # quadra verde (sem predio)
 
     # posicao inicial sobre rua
     sl, sc = START
