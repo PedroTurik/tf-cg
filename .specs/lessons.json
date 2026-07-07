@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "gate_fail::pyopengl em wayland escolhe egl por padrao mas freeglut cria contexto glx xwayland e glutdisplayfunc falha com no valid context fix os environ setdefault pyopengl platform glx antes de importar opengl smoke import nao detecta nao cria janela so rodando o app com display",
+      "text": "PyOpenGL em Wayland escolhe EGL por padrao, mas freeglut cria contexto GLX (XWayland) e glutDisplayFunc falha com 'no valid context'. Fix: os.environ.setdefault('PYOPENGL_PLATFORM','glx') ANTES de importar OpenGL.*. Smoke import nao detecta (nao cria janela); so rodando o app com display.",
+      "signal": "gate_fail",
+      "scope": "opengl-glut",
+      "status": "candidate",
+      "features": [
+        "cidade-virtual"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verificacao visual (rodar o app) (opengl-glut)"
+      ],
+      "created": "2026-07-07T16:54:15Z",
+      "last_seen": "2026-07-07T16:54:15Z"
+    }
+  ]
+}
