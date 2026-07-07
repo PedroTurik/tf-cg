@@ -13,6 +13,12 @@ contexto GL (init, display, ...) so sao chamadas pelo bootstrap.
 import os
 import time
 
+# Em sistemas Wayland, o PyOpenGL escolhe por padrao a plataforma EGL, mas o
+# freeglut cria um contexto GLX (via XWayland). Esse descasamento faz o
+# glutDisplayFunc falhar com "Attempt to retrieve context when no valid context".
+# Forcar a plataforma GLX resolve em X/XWayland; permanece sobrescrivivel por env.
+os.environ.setdefault("PYOPENGL_PLATFORM", "glx")
+
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import *
