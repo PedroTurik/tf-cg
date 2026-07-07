@@ -275,6 +275,59 @@ def animate():
     glutPostRedisplay()
 
 
+# **********************************************************************
+# keyboard(key, x, y) -- teclas comuns.
+#   ESC     -> sai do programa (a qualquer momento)
+#   espaco  -> inicia/para o movimento do veiculo
+#   w / s   -> olhar para cima / baixo (pitch, nao muda o heading)
+#   a / d   -> olhar para esquerda / direita (yaw, nao muda o heading)
+#   c       -> alterna camera 1a <-> 3a pessoa
+#   t       -> alterna alvo da 3a pessoa (centro <-> veiculo)
+# **********************************************************************
+ESCAPE = b"\x1b"
+
+
+def keyboard(key, x, y):
+    if key == ESCAPE:
+        os._exit(0)
+    if jogo is None:
+        return
+    if key == b" ":
+        jogo.alterna_movimento()
+    elif key in (b"w", b"W"):
+        jogo.olhar(0.0, PASSO_OLHAR)
+    elif key in (b"s", b"S"):
+        jogo.olhar(0.0, -PASSO_OLHAR)
+    elif key in (b"a", b"A"):
+        jogo.olhar(-PASSO_OLHAR, 0.0)
+    elif key in (b"d", b"D"):
+        jogo.olhar(PASSO_OLHAR, 0.0)
+    elif key in (b"c", b"C"):
+        jogo.alterna_camera()
+    elif key in (b"t", b"T"):
+        jogo.alterna_alvo_terceira()
+    glutPostRedisplay()
+
+
+# **********************************************************************
+# special_keys(key, x, y) -- teclas especiais (setas).
+#   ESQ / DIR   -> gira o veiculo (heading) para esquerda / direita
+#   CIMA / BAIXO-> olhar para cima / baixo (pitch)
+# **********************************************************************
+def special_keys(key, x, y):
+    if jogo is None:
+        return
+    if key == GLUT_KEY_LEFT:
+        jogo.gira(-PASSO_GIRO)
+    elif key == GLUT_KEY_RIGHT:
+        jogo.gira(PASSO_GIRO)
+    elif key == GLUT_KEY_UP:
+        jogo.olhar(0.0, PASSO_OLHAR)
+    elif key == GLUT_KEY_DOWN:
+        jogo.olhar(0.0, -PASSO_OLHAR)
+    glutPostRedisplay()
+
+
 # ***********************************************************************************
 # Programa Principal -- bootstrap GLUT (NAO executa no import; so como script).
 # ***********************************************************************************
@@ -292,6 +345,8 @@ if __name__ == "__main__":
     glutDisplayFunc(display)
     glutReshapeFunc(reshape)
     glutIdleFunc(animate)
+    glutKeyboardFunc(keyboard)
+    glutSpecialFunc(special_keys)
 
     try:
         glutMainLoop()
