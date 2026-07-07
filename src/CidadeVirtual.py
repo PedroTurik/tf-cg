@@ -81,6 +81,17 @@ def init():
     glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE)
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
 
+    # Iluminacao (AD-008): luz direcional quase zenital para dar volume aos
+    # modelos .obj (usam as normais das malhas). Ambiente forte para que as
+    # ruas texturizadas nao escurecam. A POSICAO e reajustada por frame no
+    # display (apos gluLookAt) para ficar fixa no mundo. GL_COLOR_MATERIAL ja
+    # mapeia glColor -> material (ambiente+difuso).
+    glEnable(GL_LIGHTING)
+    glEnable(GL_LIGHT0)
+    glLightfv(GL_LIGHT0, GL_AMBIENT, (0.55, 0.55, 0.55, 1.0))
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, (0.85, 0.85, 0.85, 1.0))
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, (0.45, 0.45, 0.45, 1.0))
+
     mapa = carregar_mapa(ARQUIVO_MAPA)
     jogo = Jogo(mapa)
 
@@ -270,6 +281,16 @@ def desenhar_capsulas(j, m):
 
 
 # **********************************************************************
+# desenhar_decoracao(plano)
+# Desenha cada Colocacao do plano de decoracao (arvores/postes/bancos/
+# monumento) instanciando a malha .obj correspondente via desenhar_modelo.
+# **********************************************************************
+def desenhar_decoracao(plano):
+    for c in plano:
+        desenhar_modelo(c.modelo, c.x, c.z, c.escala, c.rot_graus, c.cor_idx)
+
+
+# **********************************************************************
 # PosicUser() -- monta projecao perspectiva e a camera (gluLookAt) a partir
 # de camera.parametros_camera, que devolve (olho, alvo, up) como Ponto para
 # o modo atual (1a/3a pessoa + olhar ao redor).
@@ -315,6 +336,7 @@ def PrintString(s, x, y, cor):
 def desenhar_hud(j):
     textura.usar_textura(-1)
     glDisable(GL_DEPTH_TEST)
+    glDisable(GL_LIGHTING)  # HUD 2D: cor chapada, sem iluminacao
 
     w = glutGet(GLUT_WINDOW_WIDTH)
     h = glutGet(GLUT_WINDOW_HEIGHT)
@@ -348,6 +370,7 @@ def desenhar_hud(j):
     # Restaura o viewport de tela cheia para a proxima cena 3D.
     glViewport(0, 0, w, h)
     glEnable(GL_DEPTH_TEST)
+    glEnable(GL_LIGHTING)
 
 
 # **********************************************************************
@@ -359,7 +382,11 @@ def display():
 
     if jogo is not None and mapa is not None:
         PosicUser()
+        # Luz direcional fixa no mundo: posicao reajustada apos gluLookAt para
+        # ser transformada pela matriz de visao (quase zenital).
+        glLightfv(GL_LIGHT0, GL_POSITION, (0.3, 1.0, 0.2, 0.0))
         desenhar_cidade(mapa)
+        desenhar_decoracao(plano_deco)
         desenhar_capsulas(jogo, mapa)
         desenhar_veiculo(jogo)
         desenhar_hud(jogo)
