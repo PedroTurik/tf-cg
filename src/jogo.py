@@ -18,6 +18,8 @@ VEL = 100.0          # m/s (velocidade constante do veiculo)
 TANQUE_MAX = 1000.0  # unidades de combustivel (tanque cheio)
 CONSUMO = 1.0        # unidades de combustivel consumidas por metro percorrido
 PASSO_GIRO = 8.0     # graus por passo de giro do veiculo (setas esq./dir.)
+SENS_MOUSE = 0.15    # sensibilidade do mouse para olhar (graus por pixel)
+PITCH_MAX = 89.0     # limite de pitch do olhar (evita gimbal/inversao)
 
 # Modos de camera
 PRIMEIRA = "PRIMEIRA"
@@ -99,6 +101,19 @@ class Jogo:
         """Ajusta os offsets de olhar (yaw/pitch) SEM alterar o heading do veiculo."""
         self.yaw_olhar += dyaw
         self.pitch_olhar += dpitch
+
+    def olhar_mouse(self, dx, dy):
+        """Converte deslocamento do mouse (px) em olhar (yaw/pitch), com clamp.
+
+        - yaw acumula livremente (sem clamp): yaw += dx * SENS_MOUSE.
+        - pitch acumula com clamp em [-PITCH_MAX, +PITCH_MAX]; usa -dy para que
+          mover o mouse para cima (dy negativo na tela) faca olhar para cima.
+        - NAO altera heading/posicao/movimento do veiculo.
+        - olhar_mouse(0, 0) e no-op (absorve o evento de recentragem).
+        """
+        self.yaw_olhar += dx * SENS_MOUSE
+        pitch = self.pitch_olhar - dy * SENS_MOUSE
+        self.pitch_olhar = max(-PITCH_MAX, min(PITCH_MAX, pitch))
 
     def atualizar(self, dt):
         """Avanca o veiculo por VEL*dt metros na direcao do heading, se em movimento.
