@@ -30,9 +30,11 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Após tasks com testes unitários (lógica pura) | `python3 -m pytest tests/ -q` |
-| Full | Igual ao Quick (sem e2e/integração num app gráfico) | `python3 -m pytest tests/ -q` |
-| Build | Após tasks de render/config | `python3 -m pytest tests/ -q` (inclui smoke import) |
+| Quick | Após tasks com testes unitários (lógica pura) | `.venv/bin/python -m pytest tests/ -q` |
+| Full | Igual ao Quick (sem e2e/integração num app gráfico) | `.venv/bin/python -m pytest tests/ -q` |
+| Build | Após tasks de render/config | `.venv/bin/python -m pytest tests/ -q` (inclui smoke import) |
+
+> **Ambiente:** deps já instaladas em `.venv` (PyOpenGL 3.1.10, pytest 9.1.1, numpy/Pillow via system-site-packages). Sempre rodar testes e o app com `.venv/bin/python` (o Arch é externally-managed; `python3 -m pip` global falha). Git: branch `feat/cidade-virtual`; commits com footer `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
 
 ---
 
@@ -61,6 +63,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 ## Task Breakdown
 
 ### T1: Estrutura do projeto + dependências + reuso
+**Status**: ✅ Done
 **What**: Criar `src/` e `tests/`, copiar `Ponto.py` e `ListaDeCoresRGB.py` para `src/`, copiar `texturas/*.png` para `src/texturas/`, criar `requirements.txt` (PyOpenGL, PyOpenGL_accelerate, numpy, Pillow, pytest) e instalar.
 **Where**: `src/`, `tests/`, `requirements.txt`
 **Depends on**: None
