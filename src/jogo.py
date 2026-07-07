@@ -70,9 +70,19 @@ class Jogo:
         """Avanca o veiculo por VEL*dt metros na direcao do heading, se em movimento.
 
         Movimento continuo (posicao fracionaria em metros; sem snap de celula).
+        Colisao/limites: antes de confirmar o avanco, amostra a celula-alvo; se
+        ela nao for rua (quadra/predio) ou estiver fora dos limites do mapa, o
+        veiculo NAO avanca (nao ultrapassa o limite) e para (em_movimento=False).
         """
         if not self.em_movimento:
             return
         dist = VEL * dt
         d = direcao_heading(self.heading_graus)
-        self.pos = self.pos + Ponto(d.x * dist, 0.0, d.z * dist)
+        alvo = self.pos + Ponto(d.x * dist, 0.0, d.z * dist)
+
+        lin, col = self.mapa.world_to_cell(alvo.x, alvo.z)
+        if not self.mapa.eh_rua(lin, col):  # fora dos limites -> eh_rua = False
+            self.em_movimento = False
+            return
+
+        self.pos = alvo
