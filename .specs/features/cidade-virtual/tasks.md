@@ -78,6 +78,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: none (infra) · **Gate**: build
 
 ### T2: `mapa.py` — parsing e tipos de célula
+**Status**: ✅ Done
 **What**: `carregar_mapa`, classe `Mapa` com dimensões/`cell_size`, `tipo/altura_predio/eh_rua`, `player_start`, `capsulas`, `predios`, `world_to_cell`, `cell_to_world_center`.
 **Where**: `src/mapa.py`, `tests/test_mapa.py`
 **Depends on**: T1
