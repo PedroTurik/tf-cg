@@ -57,6 +57,11 @@ class Jogo:
         # Copia das capsulas para o estado do jogo: coletar NAO muta o mapa
         # global (o mesmo Mapa pode ser reutilizado entre testes/partidas).
         self.capsulas = set(mapa.capsulas)
+        # Camera e "olhar ao redor"
+        self.modo_camera = PRIMEIRA
+        self.alvo_terceira = CENTRO
+        self.yaw_olhar = 0.0    # offset horizontal de olhar (nao muda heading)
+        self.pitch_olhar = 0.0  # offset vertical de olhar (nao muda heading)
 
     def _heading_inicial(self, lin, col):
         """Escolhe um heading que aponte para uma rua adjacente (alinha a rua)."""
@@ -68,6 +73,23 @@ class Jogo:
     def alterna_movimento(self):
         """Alterna entre iniciar e parar o movimento do veiculo (barra de espaco)."""
         self.em_movimento = not self.em_movimento
+
+    def gira(self, delta_graus):
+        """Gira a direcao do veiculo (setas esq./dir.) somando delta ao heading."""
+        self.heading_graus += delta_graus
+
+    def alterna_camera(self):
+        """Alterna a camera entre 1a pessoa (PRIMEIRA) e 3a pessoa (TERCEIRA)."""
+        self.modo_camera = TERCEIRA if self.modo_camera == PRIMEIRA else PRIMEIRA
+
+    def alterna_alvo_terceira(self):
+        """Alterna o alvo da 3a pessoa entre o centro do cenario e o veiculo."""
+        self.alvo_terceira = VEICULO if self.alvo_terceira == CENTRO else CENTRO
+
+    def olhar(self, dyaw, dpitch):
+        """Ajusta os offsets de olhar (yaw/pitch) SEM alterar o heading do veiculo."""
+        self.yaw_olhar += dyaw
+        self.pitch_olhar += dpitch
 
     def atualizar(self, dt):
         """Avanca o veiculo por VEL*dt metros na direcao do heading, se em movimento.
