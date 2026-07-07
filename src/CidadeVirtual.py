@@ -86,11 +86,113 @@ def reshape(w, h):
 
 
 # **********************************************************************
-# display() -- esqueleto (o desenho do mundo/veiculo/HUD entra nas tasks
-# seguintes desta fase).
+# desenhar_ladrilho_rua(idx_textura, tam)
+# Ladrilho de rua (quad no plano XZ, centrado na origem local, lado `tam`),
+# texturizado com a textura de conectividade `idx_textura`.
+# **********************************************************************
+def desenhar_ladrilho_rua(idx_textura, tam):
+    h = tam / 2.0
+    glColor3f(1.0, 1.0, 1.0)  # branco: nao "tinge" a textura
+    textura.usar_textura(idx_textura)
+    glBegin(GL_QUADS)
+    glNormal3f(0.0, 1.0, 0.0)
+    glTexCoord2f(0.0, 1.0)
+    glVertex3f(-h, 0.0, -h)
+    glTexCoord2f(0.0, 0.0)
+    glVertex3f(-h, 0.0, h)
+    glTexCoord2f(1.0, 0.0)
+    glVertex3f(h, 0.0, h)
+    glTexCoord2f(1.0, 1.0)
+    glVertex3f(h, 0.0, -h)
+    glEnd()
+    textura.usar_textura(-1)
+
+
+# **********************************************************************
+# desenhar_ladrilho_cor(tam, cor_idx)
+# Ladrilho de chao solido (quadra sem predio) na cor dada, sem textura.
+# **********************************************************************
+def desenhar_ladrilho_cor(tam, cor_idx):
+    h = tam / 2.0
+    textura.usar_textura(-1)
+    defineCor(cor_idx)
+    glBegin(GL_QUADS)
+    glNormal3f(0.0, 1.0, 0.0)
+    glVertex3f(-h, 0.0, -h)
+    glVertex3f(-h, 0.0, h)
+    glVertex3f(h, 0.0, h)
+    glVertex3f(h, 0.0, -h)
+    glEnd()
+
+
+# **********************************************************************
+# desenhar_predio(altura, largura, cor_idx)
+# Paralelepipedo com base no chao (y=0) e topo em y=altura, centrado na
+# origem local, com cor variada. Sem textura.
+# **********************************************************************
+def desenhar_predio(altura, largura, cor_idx):
+    textura.usar_textura(-1)
+    defineCor(cor_idx)
+    glPushMatrix()
+    glTranslatef(0.0, altura / 2.0, 0.0)
+    glScalef(largura, altura, largura)
+    glutSolidCube(1.0)
+    glPopMatrix()
+
+
+# Indice de cor de predio derivado da celula (cores variadas, deterministicas).
+# Evita as primeiras cores (preto/branco/cinza/azul-ceu) usando um offset.
+def _cor_predio(lin, col):
+    return 7 + (lin * 31 + col * 17) % (len(colors) - 7)
+
+
+# **********************************************************************
+# desenhar_cidade(m)
+# Desenha o piso de toda a cidade: ruas texturizadas por conectividade,
+# quadras solidas e predios (paralelepipedos) com altura do mapa e cor variada.
+# **********************************************************************
+def desenhar_cidade(m):
+    from mapa import RUA
+
+    for lin in range(m.n_lin):
+        for col in range(m.n_col):
+            x, z = m.cell_to_world_center(lin, col)
+            t = m.tipo(lin, col)
+            glPushMatrix()
+            glTranslatef(x, 0.0, z)
+            if t == RUA:
+                desenhar_ladrilho_rua(m.conectividade(lin, col), m.cell_size)
+            else:
+                # Quadra: chao verde-acinzentado (grama/calcada).
+                desenhar_ladrilho_cor(m.cell_size, 14)  # DarkOliveGreen
+                if t == PREDIO:
+                    altura = m.altura_predio(lin, col)
+                    largura = m.cell_size * 0.8
+                    desenhar_predio(altura, largura, _cor_predio(lin, col))
+            glPopMatrix()
+
+
+# **********************************************************************
+# display() -- desenha o cenario. A camera definitiva (PosicUser via
+# camera.py) e a 1a/3a pessoa entram na task de camera; aqui usamos uma
+# visao geral temporaria para permitir verificacao visual incremental.
 # **********************************************************************
 def display():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+
+    # Camera de visao geral temporaria (substituida por PosicUser em T14).
+    glMatrixMode(GL_PROJECTION)
+    glLoadIdentity()
+    gluPerspective(ANGULO_VISAO, AspectRatio, 0.1, 3000.0)
+    glMatrixMode(GL_MODELVIEW)
+    glLoadIdentity()
+    if mapa is not None:
+        cx = mapa.n_col * mapa.cell_size / 2.0
+        cz = mapa.n_lin * mapa.cell_size / 2.0
+        maior = max(mapa.n_lin, mapa.n_col) * mapa.cell_size
+        gluLookAt(cx, maior, cz - maior * 0.5, cx, 0.0, cz, 0.0, 1.0, 0.0)
+        desenhar_cidade(mapa)
+
     glutSwapBuffers()
 
 
