@@ -201,18 +201,13 @@ def desenhar_modelo(nome, x, z, escala, rot_graus, cor_idx, escala_y=None):
 
 
 # **********************************************************************
-# desenhar_predio(altura, largura, cor_idx)
-# Paralelepipedo com base no chao (y=0) e topo em y=altura, centrado na
-# origem local, com cor variada. Sem textura.
+# desenhar_predio(x, z, altura, largura, cor_idx)
+# Instancia a malha .obj "predio" (cubo unitario, base em y=0) no centro
+# (x, z) da celula, escalada por `largura` em X/Z e por `altura` em Y, com
+# cor variada. Reusa desenhar_modelo (cor aplicada por instancia).
 # **********************************************************************
-def desenhar_predio(altura, largura, cor_idx):
-    textura.usar_textura(-1)
-    defineCor(cor_idx)
-    glPushMatrix()
-    glTranslatef(0.0, altura / 2.0, 0.0)
-    glScalef(largura, altura, largura)
-    glutSolidCube(1.0)
-    glPopMatrix()
+def desenhar_predio(x, z, altura, largura, cor_idx):
+    desenhar_modelo("predio", x, z, largura, 0.0, cor_idx, escala_y=altura)
 
 
 # Indice de cor de predio derivado da celula (cores variadas, deterministicas).
@@ -233,46 +228,29 @@ def desenhar_cidade(m):
         for col in range(m.n_col):
             x, z = m.cell_to_world_center(lin, col)
             t = m.tipo(lin, col)
+            # Piso da celula (rua texturizada ou quadra solida verde) em
+            # espaco local; o predio e instanciado em coordenadas de mundo.
             glPushMatrix()
             glTranslatef(x, 0.0, z)
             if t == RUA:
                 desenhar_ladrilho_rua(m.conectividade(lin, col), m.cell_size)
             else:
-                # Quadra: chao verde-acinzentado (grama/calcada).
                 desenhar_ladrilho_cor(m.cell_size, 14)  # DarkOliveGreen
-                if t == PREDIO:
-                    altura = m.altura_predio(lin, col)
-                    largura = m.cell_size * 0.8
-                    desenhar_predio(altura, largura, _cor_predio(lin, col))
             glPopMatrix()
+            if t == PREDIO:
+                altura = m.altura_predio(lin, col)
+                largura = m.cell_size * 0.8
+                desenhar_predio(x, z, altura, largura, _cor_predio(lin, col))
 
 
 # **********************************************************************
 # desenhar_veiculo(j)
-# Paralelepipedo do veiculo (~4 m compr x 2 m larg x 1.5 m alt) na posicao
-# atual, orientado pelo heading. Local +Z e a "frente"; glRotatef(heading,Y)
-# mapeia +Z -> direcao_heading(heading), coerente com jogo/camera.
+# Instancia a malha .obj "carro" (base em y=0, "frente" em +Z) na posicao
+# atual, orientada pelo heading. glRotatef(heading, Y) mapeia +Z ->
+# direcao_heading(heading), coerente com jogo/camera.
 # **********************************************************************
 def desenhar_veiculo(j):
-    comprimento, largura, altura = 4.0, 2.0, 1.5
-    glPushMatrix()
-    glTranslatef(j.pos.x, altura / 2.0, j.pos.z)
-    glRotatef(j.heading_graus, 0.0, 1.0, 0.0)
-    textura.usar_textura(-1)
-    # corpo
-    defineCor(Red)
-    glPushMatrix()
-    glScalef(largura, altura, comprimento)
-    glutSolidCube(1.0)
-    glPopMatrix()
-    # marcador da frente (para orientacao visual), levemente a frente (+Z)
-    defineCor(Black)
-    glPushMatrix()
-    glTranslatef(0.0, 0.2, comprimento / 2.0)
-    glScalef(largura * 0.9, altura * 0.5, 0.3)
-    glutSolidCube(1.0)
-    glPopMatrix()
-    glPopMatrix()
+    desenhar_modelo("carro", j.pos.x, j.pos.z, 1.0, j.heading_graus, Red)
 
 
 # **********************************************************************
