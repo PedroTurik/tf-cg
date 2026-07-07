@@ -17,6 +17,7 @@ from Ponto import Ponto
 VEL = 100.0          # m/s (velocidade constante do veiculo)
 TANQUE_MAX = 1000.0  # unidades de combustivel (tanque cheio)
 CONSUMO = 1.0        # unidades de combustivel consumidas por metro percorrido
+PASSO_GIRO = 8.0     # graus por passo de giro do veiculo (setas esq./dir.)
 
 # Modos de camera
 PRIMEIRA = "PRIMEIRA"
@@ -77,6 +78,14 @@ class Jogo:
     def gira(self, delta_graus):
         """Gira a direcao do veiculo (setas esq./dir.) somando delta ao heading."""
         self.heading_graus += delta_graus
+
+    def gira_esquerda(self):
+        """Gira o veiculo para a esquerda (seta <-) por +PASSO_GIRO graus."""
+        self.gira(+PASSO_GIRO)
+
+    def gira_direita(self):
+        """Gira o veiculo para a direita (seta ->) por -PASSO_GIRO graus."""
+        self.gira(-PASSO_GIRO)
 
     def alterna_camera(self):
         """Alterna a camera entre 1a pessoa (PRIMEIRA) e 3a pessoa (TERCEIRA)."""

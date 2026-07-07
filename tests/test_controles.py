@@ -8,7 +8,7 @@ import textwrap
 import pytest
 
 from mapa import carregar_mapa
-from jogo import Jogo, PRIMEIRA, TERCEIRA, CENTRO, VEICULO
+from jogo import Jogo, PRIMEIRA, TERCEIRA, CENTRO, VEICULO, PASSO_GIRO
 
 
 @pytest.fixture
@@ -68,3 +68,54 @@ def test_gira_nao_afeta_olhar_nem_camera(jogo):
     assert jogo.yaw_olhar == 0.0
     assert jogo.pitch_olhar == 0.0
     assert jogo.modo_camera == PRIMEIRA
+
+
+# --- DRIVE-01/DRIVE-02: inverter setas e dobrar o passo de giro (8 graus) ---
+
+
+def test_passo_giro_vale_oito():
+    assert PASSO_GIRO == pytest.approx(8.0)
+
+
+def test_gira_esquerda_direita_sinais_opostos_magnitude_oito(jogo):
+    jogo.heading_graus = 90.0
+    jogo.gira_esquerda()
+    delta_esq = jogo.heading_graus - 90.0
+
+    jogo.heading_graus = 90.0
+    jogo.gira_direita()
+    delta_dir = jogo.heading_graus - 90.0
+
+    # Sinais opostos
+    assert delta_esq == pytest.approx(-delta_dir)
+    assert delta_esq > 0 > delta_dir
+    # Magnitude exata de 8.0 cada
+    assert abs(delta_esq) == pytest.approx(8.0)
+    assert abs(delta_dir) == pytest.approx(8.0)
+    # Mapeamento explicito: esquerda = +8, direita = -8
+    assert delta_esq == pytest.approx(8.0)
+    assert delta_dir == pytest.approx(-8.0)
+
+
+def test_gira_esquerda_nao_altera_outros_estados(jogo):
+    heading0 = jogo.heading_graus
+    pos0 = (jogo.pos.x, jogo.pos.y, jogo.pos.z)
+    jogo.gira_esquerda()
+    assert jogo.yaw_olhar == 0.0
+    assert jogo.pitch_olhar == 0.0
+    assert jogo.modo_camera == PRIMEIRA
+    assert (jogo.pos.x, jogo.pos.y, jogo.pos.z) == pos0
+    assert jogo.em_movimento is False
+    assert jogo.heading_graus == pytest.approx(heading0 + 8.0)
+
+
+def test_gira_direita_nao_altera_outros_estados(jogo):
+    heading0 = jogo.heading_graus
+    pos0 = (jogo.pos.x, jogo.pos.y, jogo.pos.z)
+    jogo.gira_direita()
+    assert jogo.yaw_olhar == 0.0
+    assert jogo.pitch_olhar == 0.0
+    assert jogo.modo_camera == PRIMEIRA
+    assert (jogo.pos.x, jogo.pos.y, jogo.pos.z) == pos0
+    assert jogo.em_movimento is False
+    assert jogo.heading_graus == pytest.approx(heading0 - 8.0)
