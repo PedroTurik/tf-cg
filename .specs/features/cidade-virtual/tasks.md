@@ -93,6 +93,7 @@ T10 → T11 → T12 → T13 → T14 → T15 → T16
 **Tests**: unit · **Gate**: quick
 
 ### T3: `mapa.py` — conectividade derivada
+**Status**: ✅ Done
 **What**: `Mapa.conectividade(lin,col)` retorna o índice de textura (CROSS/DL/DLR/DR/LR/None/UD/UDL/UDR/UL/ULR/UR) a partir dos vizinhos N/S/L/O que são rua.
 **Where**: `src/mapa.py` (modify), `tests/test_conectividade.py`
 **Depends on**: T2

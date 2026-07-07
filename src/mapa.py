@@ -29,6 +29,29 @@ _COD_CAPSULA = 3
 _COD_PREDIO_MIN = 10
 
 
+# Lookup de conectividade: conjunto de direcoes-rua -> indice da textura.
+# Ordem do enum de texturas/Texturas.h.
+_CONECTIVIDADE_IDX = {
+    frozenset("UDLR"): 0,   # CROSS
+    frozenset("DL"): 1,     # DL
+    frozenset("DLR"): 2,    # DLR
+    frozenset("DR"): 3,     # DR
+    frozenset("LR"): 4,     # LR
+    frozenset(""): 5,       # None
+    frozenset("UD"): 6,     # UD
+    frozenset("UDL"): 7,    # UDL
+    frozenset("UDR"): 8,    # UDR
+    frozenset("UL"): 9,     # UL
+    frozenset("ULR"): 10,   # ULR
+    frozenset("UR"): 11,    # UR
+    # Becos (1 vizinho) caem na reta correspondente
+    frozenset("U"): 6,      # -> UD
+    frozenset("D"): 6,      # -> UD
+    frozenset("L"): 4,      # -> LR
+    frozenset("R"): 4,      # -> LR
+}
+
+
 def carregar_mapa(caminho):
     """Le o arquivo de mapa e devolve um objeto Mapa.
 
@@ -155,6 +178,30 @@ class Mapa:
         """
         v = self.codigo(lin, col)
         return v in (_COD_RUA, _COD_START, _COD_CAPSULA)
+
+    # ----- conectividade de rua -----
+
+    def conectividade(self, lin, col):
+        """Indice da textura de rua (0..11) derivado dos 4 vizinhos que sao rua.
+
+        Ordem do enum de texturas/Texturas.h:
+          CROSS=0, DL=1, DLR=2, DR=3, LR=4, None=5,
+          UD=6, UDL=7, UDR=8, UL=9, ULR=10, UR=11
+        U=lin-1, D=lin+1, L=col-1, R=col+1.
+        Vizinhancas de tamanho 1 (becos) nao tem textura dedicada e caem na
+        reta correspondente (vertical -> UD, horizontal -> LR).
+        """
+        dirs = frozenset(
+            d
+            for d, (dl, dc) in (
+                ("U", (-1, 0)),
+                ("D", (1, 0)),
+                ("L", (0, -1)),
+                ("R", (0, 1)),
+            )
+            if self.eh_rua(lin + dl, col + dc)
+        )
+        return _CONECTIVIDADE_IDX[dirs]
 
     # ----- conversao mundo <-> celula -----
 
