@@ -1,0 +1,36 @@
+# monumento.obj -- obelisco: pedestal + fuste afilado + ponta piramidal.
+# Base y=0, alto e central.
+# Pedestal
+v -0.6 0.0 -0.6
+v  0.6 0.0 -0.6
+v  0.6 0.0  0.6
+v -0.6 0.0  0.6
+v -0.6 0.5 -0.6
+v  0.6 0.5 -0.6
+v  0.6 0.5  0.6
+v -0.6 0.5  0.6
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+# Fuste afilado (0.5 -> 4.0)
+v -0.3 0.5 -0.3
+v  0.3 0.5 -0.3
+v  0.3 0.5  0.3
+v -0.3 0.5  0.3
+v -0.1 4.0 -0.1
+v  0.1 4.0 -0.1
+v  0.1 4.0  0.1
+v -0.1 4.0  0.1
+f 9 13 14 10
+f 10 14 15 11
+f 11 15 16 12
+f 12 16 13 9
+# Ponta piramidal (apice)
+v 0.0 4.6 0.0
+f 13 14 17
+f 14 15 17
+f 15 16 17
+f 16 13 17
